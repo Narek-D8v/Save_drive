@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeDrive | Futuristic Road Safety</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root {
+    --cyan: #00f5ff;
+    --muted: #9eb6d7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100vh;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    color: #eaf7ff;
+    background:
+        radial-gradient(ellipse at 15% 0%, #102c5a, transparent 42%),
+        radial-gradient(ellipse at 90% 30%, #251044, transparent 38%),
+        linear-gradient(145deg, #030712, #071326 55%, #050817);
+}
+
+main { max-width: 1000px; margin: auto; }
+
+header { text-align: center; padding: 28px 0 30px; }
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.3rem, 6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    margin: 0;
+    text-shadow: 0 0 8px #00f5ffcc, 0 0 28px #00f5ff59;
+}
+
+header p { color: var(--muted); letter-spacing: 1.5px; }
+.note { color: var(--muted); line-height: 1.6; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: linear-gradient(145deg, #0f203bf5, #060f1ff7);
+    border: 1px solid #00f5ff47;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 22px #00f5ff14;
+    transition: border-color .25s, box-shadow .25s;
+}
+
+.card:hover {
+    border-color: #00f5ff99;
+    box-shadow: 0 0 28px #00f5ff21;
+}
+
+h2 {
+    margin-top: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    line-height: 1.6;
+    color: var(--cyan);
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    color: #c8ddf7;
+    font-weight: 600;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #284d77;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    background: #071326;
+    color: #eaf7ff;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px #00f5ff2e;
+}
+
+select option { background: #071326; color: #eaf7ff; }
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 22px;
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    background: linear-gradient(100deg, #00c8e8, #4287ff);
+    color: #03101e;
+    font-family: 'Orbitron', sans-serif;
+    font-size: .85rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 18px #00f5ff33;
+    transition: transform .2s, box-shadow .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 28px #00f5ff66;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.metric {
+    background: #142b4bbf;
+    border: 1px solid #4287ff3b;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.metric span {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 9px;
+}
+
+.metric strong {
+    display: block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(.9rem, 2.5vw, 1.15rem);
+    overflow-wrap: anywhere;
+}
+
+.status {
+    padding: 15px;
+    margin-top: 14px;
+    text-align: center;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+.safe {
+    color: #8bffc6;
+    background: #00be6e1f;
+    border: 1px solid #00ff9959;
+}
+
+.danger {
+    color: #ff9cae;
+    background: #ff1e501f;
+    border: 1px solid #ff375f66;
+}
+
+.neutral {
+    color: #b9d9ff;
+    background: #4287ff1a;
+    border: 1px solid #4287ff4d;
+}
+
+.error {
+    color: #ffb5c2;
+    background: #ff1e501f;
+    border: 1px solid #ff375f66;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 14px;
+}
+
+/* ROAD SCENE */
+#road-scene {
+    height: 190px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 12px;
+    border: 1px solid #00f5ff59;
+    background: #07182c;
+    box-shadow: inset 0 0 30px #00f5ff1a;
+    transition: background .5s, border-color .5s, box-shadow .5s;
+}
+
+#sky {
+    height: 75px;
+    background: linear-gradient(#102d61, #17628b);
+    transition: background .5s;
+}
+
+#hills {
+    position: absolute;
+    top: 42px;
+    width: 100%;
+    height: 40px;
+    background: linear-gradient(90deg, #075a70, #176b86, #263b8d);
+    clip-path: polygon(0 100%,10% 15%,25% 100%,43% 20%,60% 100%,78% 0,100% 100%);
+    transition: background .5s;
+}
+
+#roadway {
+    height: 115px;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(#253850, #101a2b);
+    transition: background .5s;
+}
+
+#roadway::after {
+    content: "";
+    position: absolute;
+    top: 55px;
+    left: 0;
+    right: 0;
+    border-top: 3px dashed var(--cyan);
+    opacity: .8;
+    box-shadow: 0 0 8px #00f5ff66;
+    transition: border-color .5s;
+}
+
+/* Car */
+#car {
+    position: absolute;
+    left: 10px;
+    bottom: 23px;
+    font-size: 42px;
+    line-height: 1;
+    z-index: 4;
+    transform: scaleX(-1);
+    filter: drop-shadow(0 0 7px #00f5ff73);
+    transition: filter .4s;
+}
+
+#barrier {
+    position: absolute;
+    right: 8%;
+    bottom: 20px;
+    font-size: 42px;
+    line-height: 1;
+    z-index: 4;
+    filter: drop-shadow(0 0 7px #ff506673);
+}
+
+/* DRY ROAD */
+#road-scene.dry-scene {
+    background: #07182c;
+    border-color: #00f5ff80;
+}
+
+.dry-scene #car {
+    filter: drop-shadow(0 0 8px #00f5ff99);
+}
+
+/* WET ROAD */
+#road-scene.wet-scene {
+    background: #10253b;
+    border-color: #579bff;
+    box-shadow: inset 0 0 35px #4287ff30;
+}
+
+.wet-scene #sky {
+    background: linear-gradient(#101d3a, #315878);
+}
+
+.wet-scene #hills {
+    background: linear-gradient(90deg, #234657, #32657a, #283e70);
+}
+
+.wet-scene #roadway {
+    background: linear-gradient(#50657d, #182a42);
+}
+
+.wet-scene #roadway::after {
+    border-color: #8bdcff;
+}
+
+.wet-scene #car {
+    filter: drop-shadow(0 0 9px #579bff) drop-shadow(0 5px 3px #a4d8ff55);
+}
+
+/* Rain streaks */
+.wet-scene::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    z-index: 3;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        105deg,
+        transparent 0 22px,
+        #a8dfff65 23px,
+        transparent 25px 42px
+    );
+    animation: rain-fall .65s linear infinite;
+}
+
+@keyframes rain-fall {
+    from { transform: translateY(-30px); }
+    to { transform: translateY(30px); }
+}
+
+/* SNOW ROAD */
+#road-scene.snow-scene {
+    background: #d8eafa;
+    border-color: #c9f4ff;
+    box-shadow: inset 0 0 35px #eafaff99;
+}
+
+.snow-scene #sky {
+    background: linear-gradient(#829dbb, #d3e8f8);
+}
+
+.snow-scene #hills {
+    background: linear-gradient(90deg, #b7d1e4, #f0faff, #aac7df);
+}
+
+.snow-scene #roadway {
+    background: linear-gradient(#9fb8cc, #d8e7f2);
+}
+
+.snow-scene #roadway::after {
+    border-color: #ffffff;
+    box-shadow: 0 0 8px #ffffff;
+}
+
+.snow-scene #car {
+    filter: drop-shadow(0 0 8px #d7f7ff) drop-shadow(0 3px 3px #668ca7);
+}
+
+/* Snowflakes */
+.snow-scene::before {
+    content: "❄   ·   ❅   ·   ❄   ·   ❅   ·   ❄";
+    position: absolute;
+    inset: -20px 0 0;
+    z-index: 5;
+    pointer-events: none;
+    color: white;
+    font-size: 24px;
+    letter-spacing: 10px;
+    line-height: 35px;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 8px #ffffff;
+    animation: snow-fall 5s linear infinite;
+}
+
+@keyframes snow-fall {
+    0% { transform: translateY(-25px); }
+    100% { transform: translateY(45px); }
+}
+
+/* ICY ROAD */
+#road-scene.ice-scene {
+    background: #bcefff;
+    border-color: #a3f4ff;
+    box-shadow: inset 0 0 40px #00e5ff45, 0 0 18px #00e5ff25;
+}
+
+.ice-scene #sky {
+    background: linear-gradient(#4c8eb9, #c6f4ff);
+}
+
+.ice-scene #hills {
+    background: linear-gradient(90deg, #77b8d1, #e2fbff, #83bbdf);
+}
+
+.ice-scene #roadway {
+    background: linear-gradient(135deg, #c6f7ff, #6d9ebc, #e3fcff);
+}
+
+.ice-scene #roadway::after {
+    border-color: #ffffff;
+    box-shadow: 0 0 10px #ffffff;
+}
+
+.ice-scene #car {
+    filter: drop-shadow(0 0 12px #8df5ff) drop-shadow(0 0 4px white);
+}
+
+/* Animated icy shine */
+.ice-scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        115deg,
+        transparent 20%,
+        #ffffff55 45%,
+        transparent 65%
+    );
+    background-size: 200% 100%;
+    animation: ice-shine 3s linear infinite;
+}
+
+@keyframes ice-shine {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+}
+
+/* Car stopping animation */
+.safe-scene #car {
+    animation: drive-safe 2.5s ease-out forwards;
+}
+
+.danger-scene #car {
+    animation: drive-danger 2.5s ease-out forwards;
+}
+
+@keyframes drive-safe {
+    0% { left: 10px; }
+    100% { left: 62%; }
+}
+
+@keyframes drive-danger {
+    0% { left: 10px; }
+    100% { left: 80%; }
+}
+
+.formula {
+    background: #030c1bd9;
+    border: 1px solid #00f5ff2e;
+    padding: 15px;
+    border-radius: 10px;
+    line-height: 2;
+    overflow-wrap: anywhere;
+    color: #d5eaff;
+}
+
+.formula b { color: var(--cyan); }
+
+footer {
+    text-align: center;
+    color: #718bac;
+    font-size: .95rem;
+    letter-spacing: 1px;
+    padding: 12px 0;
+}
+
+@media (max-width: 450px) {
+    body { padding: 10px; }
+    .card { padding: 15px; }
+    h1 { letter-spacing: 2px; }
+    .metric { padding: 11px; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+    <h1>🚙 SafeDrive</h1>
+    <p>SMART ROAD SAFETY:PREDICTING STOPPING DISTANCES</p>
+    <p></p>
+</header>
+
+<div class="grid">
+
+    <section class="card">
+        <h2>Simulation settings</h2>
+
+        <form method="post" action="/">
+
+            <label for="speed">Vehicle speed (km/h)</label>
+            <input id="speed" name="speed" type="number"
+                   min="0" max="2000" step="any"
+                   value="{{ values.speed }}" required>
+
+            <label for="reaction">Driver reaction time (seconds)</label>
+            <input id="reaction" name="reaction_time" type="number"
+                   min="0" max="10" step="0.1"
+                   value="{{ values.reaction_time }}" required>
+
+            <label for="distance">Obstacle distance (metres)</label>
+            <input id="distance" name="distance" type="number"
+                   min="0" max="10000" step="any"
+                   value="{{ values.distance }}" required>
+
+            <label for="road-condition">Road condition</label>
+            <select id="road-condition" name="road">
+                <option value="dry" {% if values.road == 'dry' %}selected{% endif %}>
+                    ☀️ Dry road (μ = 0.75)
+                </option>
+                <option value="wet" {% if values.road == 'wet' %}selected{% endif %}>
+                    🌧️ Wet road (μ = 0.45)
+                </option>
+                <option value="snow" {% if values.road == 'snow' %}selected{% endif %}>
+                    ❄️ Snow (μ = 0.25)
+                </option>
+                <option value="ice" {% if values.road == 'ice' %}selected{% endif %}>
+                    🧊 Ice (μ = 0.10)
+                </option>
+            </select>
+
+            <button type="submit">CALCULATE STOPPING DISTANCE →</button>
+        </form>
+
+        <p class="note">
+            Friction values are illustrative model assumptions,
+            not real-time road measurements.
+        </p>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Calculated results</h2>
+
+        {% if result %}
+            <div class="metrics">
+                <div class="metric">
+                    <span>Reaction distance</span>
+                    <strong>{{ "%.2f"|format(result.reaction) }} m</strong>
+                </div>
+                <div class="metric">
+                    <span>Braking distance</span>
+                    <strong>{{ "%.2f"|format(result.braking) }} m</strong>
+                </div>
+                <div class="metric">
+                    <span>Total stopping distance</span>
+                    <strong>{{ "%.2f"|format(result.total) }} m</strong>
+                </div>
+                <div class="metric">
+                    <span>Maximum model speed</span>
+                    <strong>{{ "%.1f"|format(result.safe_speed) }} km/h</strong>
+                </div>
+            </div>
+
+            <div class="status {{ 'safe' if result.safe else 'danger' }}">
+                {% if result.safe %}
+                    ✅ SAFE — model predicts enough distance
+                {% else %}
+                    ⚠️ DANGER — model predicts insufficient distance
+                {% endif %}
+            </div>
+
+            <p class="note">
+                {{ result.road_name }};
+                friction coefficient μ = {{ result.mu }}.
+            </p>
+        {% else %}
+            <div class="status neutral">
+                Enter values and calculate to see the results.
+            </div>
+            <p class="note">
+                The model assumes level ground and constant friction.
+            </p>
+        {% endif %}
+    </section>
+
+</div>
+
+<section class="card">
+    <h2>Road animation</h2>
+
+    <div id="road-scene"
+         class="road-scene {{ values.road }}-scene {% if result %}{{ 'safe-scene' if result.safe else 'danger-scene' }}{% endif %}">
+        <div id="sky"></div>
+        <div id="hills"></div>
+        <div id="roadway">
+            <div id="car">🚙</div>
+            <div id="barrier">🚧</div>
+        </div>
+    </div>
+
+    <p class="note" id="scene-description">
+        Select a road condition to change the visual environment.
+    </p>
+</section>
+
+<section class="card">
+    <h2>Physics formulas</h2>
+
+    <div class="formula">
+        <b>Speed conversion:</b> v (m/s) = speed (km/h) ÷ 3.6
+        <br>
+        <b>Reaction distance:</b> sᵣ = v × tᵣ
+        <br>
+        <b>Braking distance:</b> sᵦ = v² ÷ (2μg)
+        <br>
+        <b>Total stopping distance:</b> S = sᵣ + sᵦ
+        <br>
+        <b>Gravity:</b> g = 9.81 m/s²
+    </div>
+
+    <p class="note">
+        Educational model only. It omits slopes, tyre and brake
+        condition, and changing weather. Do not use it to make
+        real driving decisions.
+    </p>
+</section>
+
+<footer>
+    SafeDrive
+</footer>
+
+</main>
+
+<script>
+const roadSelect = document.getElementById('road-condition');
+const roadScene = document.getElementById('road-scene');
+const sceneDescription = document.getElementById('scene-description');
+
+const descriptions = {
+    dry: '☀️ Dry road',
+    wet: '🌧️ Wet road ',
+    snow: '❄️ Snow road',
+    ice: '🧊 Ice road'
+};
+
+function updateRoadVisual() {
+    const mode = roadSelect.value;
+
+    roadScene.classList.remove(
+        'dry-scene',
+        'wet-scene',
+        'snow-scene',
+        'ice-scene'
+    );
+
+    roadScene.classList.add(mode + '-scene');
+    sceneDescription.textContent = descriptions[mode];
+}
+
+roadSelect.addEventListener('change', updateRoadVisual);
+updateRoadVisual();
+</script>
+
+</body>
+</html>
